@@ -1,0 +1,109 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Windows;
+using System.Windows.Threading;
+using SpaceManager;
+[assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
+
+internal static class PairedProbe
+{
+    static void Check(bool test,string label){if(!test)throw new Exception(label);}
+    [STAThread]
+    public static int Main(string[] args)
+    {
+        Console.OutputEncoding=new UTF8Encoding(false);
+        try
+        {
+            string home=Environment.CurrentDirectory;
+            Check(args.Length==3 && Guid.TryParseExact(args[1],"N",out _) &&
+                Path.GetFileName(home)=="空间 测试 "+args[1] && Ntfs.SafeParents(home,out _) &&
+                File.ReadAllText("fixture.id")==args[1],"测试目录验证失败");
+            Check(int.TryParse(args[2],out int run) && run>=0 && run<=16,"轮数无效");
+            var input=Path.Combine(home,"NTFS");
+            if(args[0]=="seed")
+            {
+                Check(!Directory.Exists(input),"不复用任何已有样本目录");
+                var bytes=new byte[4096];new Random(2718).NextBytes(bytes);
+                var names=new[]{"说明.md","素材.png","归档.zip","明细.csv","样本.bin"};
+                for(int i=0;i<100;i++)
+                {
+                    var dir=Path.Combine(input,"文件夹-"+i.ToString("D3"));
+                    Directory.CreateDirectory(dir);
+                    for(int n=0;n<100;n++)
+                    {
+                        using var dst=new FileStream(Path.Combine(dir,n+"-"+names[n%5]),FileMode.CreateNew);
+                        dst.Write(bytes,0,bytes.Length);
+                    }
+                }
+                File.WriteAllText("input.key",Ntfs.TryTag(input));
+                Console.WriteLine("OK 生成普通 NTFS 样本 10,000 项");
+                return 0;
+            }
+            if(args[0]=="window")
+            {
+                Check(Info.Portable && Ntfs.Under(Info.DefaultData,home) &&
+                    Ntfs.Same(Info.DefaultData,Path.Combine(home,"current","Data")),"拒绝接触个人数据库");
+                var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
+                SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+                app.Resources.MergedDictionaries.Add(new ResourceDictionary{Source=new Uri("/SpaceManager;component/Theme.xaml",UriKind.Relative)});
+                var timer=Stopwatch.StartNew();
+                var db=new Store(Info.DefaultData);
+                Check(db.Jobs().Count==0 && !File.Exists(Path.Combine(Info.DefaultData,"index.db")),"预期独立空库");
+                var window=new MainWindow(db){WindowStartupLocation=WindowStartupLocation.Manual,
+                    ShowInTaskbar=false,ShowActivated=false,Left=-8040,Top=-7500,Width=1250,Height=780};
+                app.MainWindow=window;
+                window.Show();
+                var check=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(100)};
+                bool loaded=false;long ready=0;long memory=0;
+                check.Tick+=(s,e)=>{
+                    if(window.IsLoaded && window.WelcomeLayer.IsVisible && window.IsVisible && !window.Busy)
+                    {
+                        if(!loaded){loaded=true;ready=timer.ElapsedMilliseconds;}
+                        if(timer.ElapsedMilliseconds-ready<600)return;
+                        check.Stop();
+                        memory=Process.GetCurrentProcess().WorkingSet64;
+                        timer.Restart();
+                        window.ForceExit();
+                        if(!app.Dispatcher.HasShutdownStarted)app.Shutdown();
+                    }
+                    else if(timer.ElapsedMilliseconds>=20000){check.Stop();app.Shutdown(1);}
+                };
+                check.Start();
+                int result=app.Run();
+                Check(result==0 && loaded && File.Exists(Path.Combine(Info.DefaultData,"space.db")) &&
+                    !File.Exists(Path.Combine(Info.DefaultData,"index.db")),"首次选择界面或退出行为异常");
+                Console.WriteLine($"OK 便携主窗口 {run}，生产窗口和空库就绪 {ready} ms，工作集 {memory/1048576d:F1} MiB，正常关闭 {timer.ElapsedMilliseconds} ms");
+                return 0;
+            }
+            Check(args[0]=="run" && Ntfs.SafeParents(input,out _) && Ntfs.TryTag(input)==File.ReadAllText("input.key"),"输入样本不一致");
+            string label=Info.Version+"-"+run;
+            string data=Path.Combine(home,"库-"+label);Check(!Directory.Exists(data),"禁止复用已有库");
+            using var store=new Store(data);
+            var index=new FileIndex(store);
+            var disk=Ntfs.VolumeAt(input);
+            var prefs=store.Preferences();
+            var process=Process.GetCurrentProcess();
+            var initial=process.TotalProcessorTime;
+            var time=Stopwatch.StartNew();
+            var snap=index.Update(new Snapshot{Volumes={disk}},disk.Id,prefs,default,full:true,testRoot:input);
+            long duration=time.ElapsedMilliseconds;
+            long cpu=(long)(process.TotalProcessorTime-initial).TotalMilliseconds;
+            var v=snap.Drive(disk.Id);
+            Check(v.Measured==40960000 && v.Files==10000 && v.Skipped==0,"全量计量不符");
+            time.Restart();var reopened=store.ReadSnapshot();index.Restore(reopened);long reload=time.ElapsedMilliseconds;
+            Check(reopened.Drive(disk.Id).Measured==v.Measured,"恢复后占用不一致");
+            time.Restart();
+            var again=index.Update(snap,disk.Id,prefs,default,changed:new[]{Path.Combine(input,"文件夹-041")},testRoot:input);
+            long increment=time.ElapsedMilliseconds;
+            Check(again.Drive(disk.Id).Measured==v.Measured && again.Drive(disk.Id).Files==v.Files,"局部复核不一致");
+            Console.WriteLine($"PAIR version={Info.Version} round={run} buildMs={duration} cpuMs={cpu} reloadMs={reload} verifyMs={increment} bytes={v.Measured} indexBytes={new FileInfo(index.FileName).Length} peakMiB={process.PeakWorkingSet64/1048576d:F1}");
+            return 0;
+        }
+        catch(Exception error){Console.Error.WriteLine(error);return 1;}
+    }
+}

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>SpaceManager.Tests</AssemblyName>
+    <RootNamespace>SpaceManager.Tests</RootNamespace>
+    <ApplicationManifest>../SpaceManager/app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SpaceManager/SpaceManager.csproj" />
+    <Compile Include="../SpaceManager/Usage/Foreground.cs" Link="Legacy/Foreground.cs" />
+    <Compile Include="../SpaceManager/Usage/Collector.cs" Link="Legacy/Collector.cs" />
+    <Compile Include="../SpaceManager/Usage/SessionReader.cs" Link="Legacy/SessionReader.cs" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.IO.Compression" />
+  </ItemGroup>
+</Project>

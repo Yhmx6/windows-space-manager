@@ -1,0 +1,105 @@
+using System;
+using System.Linq;
+using System.Text;
+using System.IO;
+using SpaceManager;
+[assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
+
+internal static class UpgradeProbe
+{
+    private static void Check(bool yes,string message){if(!yes)throw new InvalidOperationException(message);}
+    [STAThread]
+    public static int Main(string[] args)
+    {
+        Console.OutputEncoding=new UTF8Encoding(false);
+        try
+        {
+            string root=Environment.CurrentDirectory;
+            if(args.Length!=2 || !Guid.TryParseExact(args[1],"N",out _) || Path.GetFileName(root)!="upgrade-"+args[1] ||
+                !Ntfs.SafeParents(root,out _) || File.ReadAllText(Path.Combine(root,"fixture.id"))!=args[1])return 5;
+            var action=args[0];
+            var path=Path.Combine(root,action=="rollback"?"Restored":"Data");
+            string files=Path.Combine(root,"Files");
+            string one=Path.Combine(files,"说明.txt"),two=Path.Combine(files,"照片.jpg");
+            if(action=="seed")
+            {
+                Check(!Directory.Exists(path) && !Directory.Exists(files),"不能复用测试目录。");
+                Directory.CreateDirectory(files);File.WriteAllBytes(one,new byte[8192]);File.WriteAllBytes(two,new byte[24576]);
+            }
+            else Check(File.Exists(Path.Combine(path,"space.db")),"缺少隔离数据库。");
+            if(action=="reject")
+            {
+                try{using var failed=new Store(path);}
+                catch(InvalidOperationException e) when(e.Message.Contains("较新版本"))
+                {Console.WriteLine("OK "+Info.Version+" 已拒绝读写新版主库");return 0;}
+                throw new Exception("旧版没有拒绝打开新库。");
+            }
+            using var db=new Store(path);
+#if OLDDENSITY
+            if(action=="seed")db.Set("tileDensity","3");
+            if(action=="rollback")Check(db.Number("tileDensity",-1)==3,"回退原库未保留偏好");
+            if(action=="upgrade")Check(db.Number("tileDensity",-1)==3,"读取旧偏好时不覆盖");
+#endif
+#if DENSITY
+            if(action=="upgrade")
+            {
+                Check(VolumeScreen.ReadDensity(db)==0,"首次应采用自动密度");
+                db.Set("tileDensity","1");
+                db.Toggle("serialScan",true);
+            }
+            if(action=="reopen")Check(VolumeScreen.ReadDensity(db)==1 && db.Flag("serialScan"),"重启后密度或并行设置没有保留");
+#endif
+            var disk=Ntfs.VolumeAt(files);
+            var a=Ntfs.TryTag(one);var b=Ntfs.TryTag(two);
+            var idx=new FileIndex(db);
+            if(action=="seed")
+            {
+                db.Toggle("night",true);db.Toggle("watchIndex",false);
+                db.Set("fixture",args[1]);
+                db.SavePreference(new Preference{Id="qa-document",Tags="演示标签",Keep=true});
+                db.Tag(a,one,"回退测试");
+                db.SaveReviews(new[]{new ReviewRule{Key=a,Volume=disk.Id,Kind=Kind.Docs,Owner="manual:qa",Title="演示说明",Role="用户指定",Batch="old"}});
+                var snap=idx.Update(new Snapshot{Volumes={disk}},disk.Id,db.Preferences(),default,full:true,testRoot:files);
+                var record=new WorkPlan{Type=WorkType.Copy,Finished=true,Note="测试历史记录",State="已完成"};
+                record.Items.Add(new PlanItem{Source=one,Target=two,SourceVolume=disk.Id,Step=ItemStep.Complete});
+                db.SaveJob(record);
+#if SHELVES
+                var left=idx.AtPath(snap.Drive(disk.Id),one);
+                var right=idx.AtPath(snap.Drive(disk.Id),two);
+                db.NameCollection("空合集");
+                string shelf=db.NameCollection("旅行手记");
+                db.AddMembers(shelf,new[]{left,right});
+                db.SetLink(left,right,"manual","出自同一作品");
+#endif
+            }
+            Check(db.Get("fixture")==args[1] && db.Flag("night") && !db.Flag("watchIndex",true),"偏好不符");
+            Check(db.Preferences()["qa-document"].Tags=="演示标签" && db.FileTags()[a]=="回退测试","标签不符");
+            Check(db.Reviews(disk.Id).Any(x=>x.Key==a && x.Owner=="manual:qa"),"更正丢失");
+            Check(db.Jobs().Count==1 && db.Job(db.Jobs()[0].Id).Note=="测试历史记录","操作记录丢失");
+            var saved=db.ReadSnapshot();
+            Check(saved.Drive(disk.Id).Measured==32768 && saved.Drive(disk.Id).Files==2,"旧索引容量不符");
+            if(action!="rollback")
+            {
+                idx.Restore(saved);
+                Check(saved.Drive(disk.Id).IndexError==null,"索引恢复失败");
+                if(action=="upgrade")
+                {
+                    var next=idx.Update(saved,disk.Id,db.Preferences(),default,metadataOnly:true,testRoot:files);
+                    Check(next.Drive(disk.Id).Measured==32768,"重新分类前后不守恒");
+                }
+            }
+#if SHELVES
+            Check(db.Collections().Count==2 && db.Collections().Single(m=>m.Name=="旅行手记").Count==2,"合集丢失");
+            Check(db.LinkRules(disk.Id+"|"+a).Single().Reason=="出自同一作品","人工关系丢失");
+#endif
+            Check(db.Integrity()=="ok","SQLite 完整性检查失败");
+            Console.WriteLine("OK "+Info.Version+" "+action+" 偏好、标签、归属、操作历史和汇总"+
+#if SHELVES
+                "、空合集、成员及人工关联"+
+#endif
+                "核实通过");
+            return 0;
+        }
+        catch(Exception e){Console.Error.WriteLine(e);return 2;}
+    }
+}

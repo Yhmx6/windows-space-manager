@@ -1,0 +1,71 @@
+Windows 空间管理器
+第三方组件及许可说明
+
+一、.NET 组件
+Microsoft.Data.Sqlite.Core 10.0.16
+System.Memory 4.6.3
+System.Buffers 4.6.1
+System.Numerics.Vectors 4.6.1
+System.Runtime.CompilerServices.Unsafe 6.1.2
+
+© Microsoft Corporation. All rights reserved.
+Copyright (c) .NET Foundation and Contributors
+许可证文本见 MIT-dotnet.txt。
+https://github.com/dotnet/efcore
+https://github.com/dotnet/runtime
+
+二、SQLitePCLRaw
+SQLitePCLRaw.core 3.0.5
+SQLitePCLRaw.provider.e_sqlite3 3.0.5
+Copyright 2014-2025 SourceGear, LLC
+许可证文本见 Apache-2.0.txt。
+https://github.com/ericsink/SQLitePCL.raw
+
+三、SQLite 原生库
+SourceGear.sqlite3 3.55.0 的 Windows x64 构建（e_sqlite3.dll）
+上游许可声明见 SQLite.txt。
+https://www.sqlite.org/copyright.html
+
+四、安装器
+使用 NSIS 3.13（Unicode 版本，zlib 压缩）。许可说明见 NSIS.txt。
+https://nsis.sourceforge.io/License
+
+五、文件方块的虚拟化布局
+VirtualizingWrapPanel 2.5.4
+Copyright (c) 2019 S. Bäumlisberger
+许可证文本见 VirtualizingWrapPanel-MIT.txt。
+https://github.com/sbaeumlisberger/VirtualizingWrapPanel
+
+六、系统和编译组件
+.NET Framework、Windows Shell、Win32、WPF 和 Windows Runtime 由用户的 Windows 系统提供。
+构建使用 Microsoft.NETFramework.ReferenceAssemblies.net48 和 Microsoft.Windows.SDK.Contracts。
+具体版本、构建依赖和包校验值见源码中的 packages.lock.json。
+规划阶段用于比较的外部工具、游戏库、时间统计工具和清理规则库不随本程序分发。
+
+离线工具标志 · Devicon
+仅对已识别的专用资料显示对应工具标志，用于辨认，不代表厂商背书或安装证明。各商标及产品名称归原权利人所有。
+程序内嵌以下三份未修改的资源，仅在无法取得本机主图标时使用。资源来源为 https://github.com/devicons/devicon
+https://github.com/devicons/devicon/blob/master/icons/pnpm/pnpm-original.svg
+https://github.com/devicons/devicon/blob/master/icons/puppeteer/puppeteer-original.svg
+https://github.com/devicons/devicon/blob/master/icons/huggingface/huggingface-original.svg
+
+The MIT License (MIT)
+
+Copyright (c) 2015 konpa
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

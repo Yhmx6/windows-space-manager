@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src data:;style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<title>Windows 空间管理器 · v1.2.0 使用说明</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f5fa;--panel:#fff;--ink:#13243d;--sub:#4b5f77;--rule:#dce4ef;--accent:#265abe;--light:#e9effc;--green:#147761;--glass:#eef8f5}
+@media(prefers-color-scheme:dark){:root{--bg:#11151c;--panel:#1c2330;--ink:#eff4ff;--sub:#b3bfd3;--rule:#323e51;--accent:#9dbfff;--light:#223453;--green:#76d8c6;--glass:#153834}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 "Segoe UI","Microsoft YaHei UI",sans-serif}a{color:var(--accent);text-underline-offset:.23em}button{font:inherit;cursor:pointer}a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:4px}header,main,footer{max-width:1190px;margin:auto;padding:0 32px}header{display:flex;align-items:center;gap:14px;padding-top:34px;padding-bottom:26px}header strong{font-size:18px;line-height:1.3}header small{margin-left:auto;text-align:right;color:var(--sub);line-height:1.55}.logo{width:39px;flex:none;height:39px;display:grid;gap:3px;padding:7px;grid-template-columns:1.2fr .8fr;background:#0b7869;border-radius:10px}.logo i{border-radius:2px;background:#fff}.logo i:first-child{grid-row:span 2}.logo i:last-child{background:#ffce75}
+main{display:grid;grid-template-columns:205px minmax(0,1fr);gap:24px}nav{align-self:start;position:sticky;top:24px;max-height:calc(100vh - 48px);overflow:auto;padding:6px 0}nav a{display:flex;align-items:center;text-decoration:none;padding:9px 11px;color:var(--sub);font-size:14px;border-radius:9px;gap:12px}nav a b{font:600 11px Consolas,monospace;letter-spacing:.07em;color:var(--accent)}nav a:hover,nav a.active{background:var(--light);color:var(--accent)}article{min-width:0}section{scroll-margin-top:16px;background:var(--panel);border-radius:18px;border:1px solid var(--rule);padding:32px 36px;margin-bottom:20px}h1,h2,h3{margin:0 0 16px;line-height:1.42;letter-spacing:-.025em}h1{font-size:32px}h2{font-size:25px}h3{font-size:17px;margin:21px 0 8px}p{margin:8px 0 14px}ol,ul{padding-left:1.35em;margin:10px 0}li{padding-left:.2em;margin:8px 0}li::marker{color:var(--accent);font-weight:700}.intro{color:var(--sub);font-size:17px}.label{font-size:12px;letter-spacing:.14em;color:var(--accent);font-weight:700;margin-bottom:12px}.note{padding:13px 17px;background:var(--glass);color:var(--green);border-radius:10px;margin:18px 0 5px;font-size:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}figure{margin:20px 0 7px;min-width:0}figure button{border:none;background:transparent;display:block;width:100%;padding:0;cursor:zoom-in}img{width:100%;height:auto;display:block;border:1px solid var(--rule);border-radius:11px}figcaption{margin-top:7px;color:var(--sub);font-size:13px;line-height:1.65}code,kbd{font-family:Consolas,"Microsoft YaHei UI",monospace;overflow-wrap:anywhere;padding:2px 5px;background:var(--light);border-radius:4px;font-size:14px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:11px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;overflow-wrap:anywhere}th{color:var(--sub)}td:first-child{width:28%;font-weight:600}footer{padding-top:12px;padding-bottom:36px;color:var(--sub);font-size:13px;text-align:right}dialog{position:fixed;padding:8px;background:var(--panel);max-width:96vw;max-height:96vh;border:1px solid var(--rule);border-radius:13px;color:var(--ink)}dialog::backdrop{background:#021126c9}dialog img{max-height:82vh;object-fit:contain;border:0;max-width:92vw;width:auto;margin:auto}dialog button{display:block;background:var(--light);color:var(--accent);border:0;border-radius:8px;margin:8px 0 0 auto;padding:4px 18px}
+@media(max-width:880px){header,main,footer{padding-left:18px;padding-right:18px}header{padding-top:22px;padding-bottom:16px}main{display:block}nav{display:grid;grid-template-columns:repeat(3,1fr);max-height:none;position:static;margin-bottom:13px}nav a{font-size:13px;padding:6px;gap:5px}section{padding:25px}h1{font-size:27px}}@media(max-width:570px){body{font-size:15px}header,main,footer{padding-left:11px;padding-right:11px}section{padding:19px 15px}header{flex-wrap:wrap;gap:10px}header small{font-size:12px}.two{grid-template-columns:1fr;gap:0}nav{grid-template-columns:1fr 1fr}h1{font-size:24px}h2{font-size:21px}.intro{font-size:15px}td,th{padding:8px 5px}}@media print{nav,dialog{display:none}main{display:block}body{background:white}figure{break-inside:avoid}section{border:0;padding:14px}}
+</style></head>
+<body id="top"><header><span class="logo"><i></i><i></i><i></i></span><strong>Windows 空间管理器</strong><small>v1.2.0　·　Windows 10 x64<br>离线使用说明</small></header>
+<main><nav aria-label="使用说明目录">
+<a href="#start"><b>01</b>第一次打开</a><a href="#map"><b>02</b>读懂空间方块</a><a href="#detail"><b>03</b>查看具体占用</a><a href="#preview"><b>04</b>图标与预览</a><a href="#sets"><b>05</b>跨盘合集</a><a href="#links"><b>06</b>关联画板</a><a href="#stats"><b>07</b>使用统计</a><a href="#files"><b>08</b>复制与搬家</a><a href="#local"><b>09</b>数据与恢复</a><a href="#keys"><b>10</b>键盘操作</a>
+</nav><article>
+<section id="start"><div class="label">01　/　开始使用</div><h1>先看空间，再找文件</h1>
+<p class="intro">首页用方块展示磁盘占用。想把不同盘里的作品放在一起，可以先创建合集，所有文件仍保留在原来的位置。需要改变实际位置时，再单独选择复制或移动。</p>
+<ol><li>安装版为当前账户安装。便携版请完整解压到可写的本地文件夹，保留 <code>portable.mode</code>，双击 <code>SpaceManager.exe</code>。</li>
+<li>选择一块本机 NTFS 磁盘或全部在线 NTFS 磁盘，点“开始扫描”。也可以先点“稍后再说”。</li>
+<li>扫描期间可以查看已完成的盘，也可以取消。下次打开时，先显示上次的结果。按 <kbd>F5</kbd> 核对当前范围。没有连续日志时，后台只抽查一部分已知目录，仍可能有待核对的变化。</li></ol>
+<figure><button><img alt="首次选择磁盘" src="{{first-launch}}"></button><figcaption>点击说明中的图片可放大。示例使用真实应用名称和图标，容量、位置、使用时长及操作均为模拟数据。</figcaption></figure>
+<p>默认只在完整扫描较大目录时并行读取属性，最多三路。想降低扫描时的 CPU 占用，可在“设置” → “扫描与本机数据”勾选“完整扫描时逐个读取文件属性”。扫描可能稍久，文件身份和分配量的核对方式保持不变。</p>
+<p class="note">面向 Windows 10 22H2 x64（19045）及兼容环境，需 .NET Framework 4.8。程序没有数字签名。同一账户一次只运行一个版本。请从系统托盘退出旧版并备份原数据目录，避免再次打开时切回旧窗口。</p></section>
+
+<section id="map"><div class="label">02　/　空间地图</div><h2>哪个分类占得最多？</h2>
+<p>点左栏“主页”，上方可选全部磁盘或单盘。应用、游戏、项目、文档、照片视频音乐、下载、备份与归档和独立的“Windows 系统”方块按实占排列，只显示有计量依据的分类。切换磁盘可继续看当前分类。再点当前盘签可回到概览。</p>
+<figure><button><img alt="个人内容、Windows 系统、其他已用与可用空间" src="{{overview}}"></button><figcaption>方块便于比较大小，最小点击面积会影响比例。精确数值以详情显示的字节为准。</figcaption></figure>
+<p>点分类直接查看具体对象。文档、照片视频音乐、下载和备份与归档都能切换“按位置查看”和“按文件查看”。实占为零的文件不占用地图方块，仍可在文件整理页查找。</p>
+<h3>翻页或一次展开整个分类</h3>
+<p>默认使用<b>自动</b>。画布变宽或变高时，会根据可读性调整每屏数量。喜欢较大的方块，可以选择<b>标准</b>。程序会记住选择。按住 <kbd>Ctrl</kbd> 滚动鼠标可切换这两档，<kbd>Ctrl</kbd> + <kbd>0</kbd> 回到自动。</p>
+<p>多页时，点击 <b>← 上一页</b> 和 <b>下一页 →</b>，或按 <kbd>Page Up</kbd>、<kbd>Page Down</kbd>。点击<b>全展开</b>取消分页。放得下时一屏看全，内容较多时上下滚动查看，点<b>收起</b>返回之前的位置。换盘或换分类会恢复分页。只有一页时自动隐藏翻页和展开按钮。</p>
+<div class="two"><figure><button><img alt="自动档与文字翻页按钮" src="{{apps-auto}}"></button><figcaption>页次和项目范围对应当前结果。悬停可看完整名称。</figcaption></figure>
+<figure><button><img alt="全展开后的应用地图" src="{{apps-expanded}}"></button><figcaption>全展开后一次查看 37 个应用，放不下时可上下滚动。方块面积按可见分区排列，百分比按完整分类计算。</figcaption></figure></div>
+<figure><button><img alt="小窗口的翻页和显示范围" src="{{apps-narrow}}"></button><figcaption>窄窗口下保留上一页、下一页和当前范围。</figcaption></figure>
+<h3>Windows 系统占了多少？</h3>
+<p>点击<b>Windows 系统</b>查看系统文件和已核实的预留空间。这里仅供查阅。系统预留没有文件路径，“卷存储保留”已包括在其中。缺少预留读数时，只列出有依据的部分。</p>
+<figure><button><img alt="Windows 系统只读详情与预留空间" src="{{windows-reserve}}"></button><figcaption>同一笔预留只计一次。查看目录或分类不会改变磁盘可用量。</figcaption></figure>
+<h3>还有哪些占用没查明？</h3>
+<p>点右侧“其他已用”或右上角的用量入口。读数完整时，磁盘已用等于个人内容、Windows 系统和其他已用之和。“查看精确字节”可展开原始数值。单盘只计算当前盘，全部磁盘按卷身份合并在线磁盘。各项独立取整，显示值相加可能差最后一位。</p>
+<ul><li><b>已找到，尚未分类</b>的文件已经算过大小。点名称可查看文件和位置，确认属于哪个项目或应用后再调整归属。</li>
+<li><b>还没查明来源的空间</b>暂时无法对应到具体文件或已核实项目。可能包括暂时读不到的文件、文件系统维护数据或不同时间的读数变化。这里不含已找到但尚未分类的文件，数字也不代表可释放容量。</li>
+<li>点<b>再查一次（只读）</b>，核对登记包、受限文件的目录记录和管理器自身占用。可随时取消。新增解释量与核对期间的磁盘变化分开显示。</li>
+<li>“数据可能已过时”说明上次扫描后发生了变化。盘符变更后请先刷新。当某盘存在负差额、配额限制或索引不完整时，先查看各盘状态，暂不合并推算。</li></ul>
+<figure><button><img alt="全机用量与未知来源说明" src="{{balance}}"></button><figcaption>图中的 15.74 GiB 还没查明来源。22.18 GiB 的未分类文件已统计在内，两者分开显示。点“已找到，尚未分类”核对具体文件。补充核对只解释占用，不会清理文件。</figcaption></figure>
+</section>
+
+<section id="detail"><div class="label">03　/　空间详情</div><h2>核对一款应用的跨盘分布</h2>
+<p>在第二级单击方块。弹窗会列出当前范围内的实占、占分类比例、占已用空间比例、构成和所在位置。其他盘的数据单独列出。关闭弹窗后保留原盘、原分类和页码。</p>
+<div class="two"><figure><button><img alt="DaVinci Resolve 合计 53.05 GiB" src="{{resolve-all}}"></button><figcaption>DaVinci Resolve 合计 53.05 GiB。程序本体和渲染缓存分别位于 C 盘、E 盘。</figcaption></figure>
+<figure><button><img alt="DaVinci Resolve 在 E 盘的 46.85 GiB" src="{{resolve-one}}"></button><figcaption>只看 E 盘时显示 46.85 GiB。C 盘的本体列在其他位置，不参与当前合计。</figcaption></figure></div>
+<p>点击位置或“查看目录”可继续核对内容。用“归属详情”检查依据。计算出现争议时，可对已经核实的文件或目录手动更正归属，重扫保留对同一实体的选择。</p></section>
+
+<section id="preview"><div class="label">04　/　内容辨认</div><h2>用图标和预览辨认作品</h2>
+<p>程序先使用你指定的图标，再核对本机应用包的可见入口、登记图标、主程序、游戏库和快捷方式。应用包会按主题和尺寸选择资源。部分新版 ChatGPT 沿用 OpenAI.Codex 包族，只有发布者、包身份和专属目录相符才会合并工作数据。独立命令行程序、同名备份不自动改名。</p>
+<p>在应用管理中，悬停在图标上查看来源，右键可重试或更换图标。点主页右上角“…”或打开设置，选择“核对应用和游戏图标”。可以搜索名称、只看缺失、查看共用图标、查看离线标志或浏览全部。共用图标只表示当前显示的图像完全相同，同一厂商的不同工具可能使用同一图。点条目可查看来源或手动更换图标。</p>
+<p>确认了工具数据目录但没有本机图标时，pnpm、Puppeteer 和 Hugging Face 可显示内置的 Devicon 离线标志。其余没有可靠资源的对象保留中性标识。图标只帮助辨认，不决定归属、搬家权限或使用时间。项目优先使用工程内封面和项目标志。</p>
+<figure><button><img alt="检查本机缺失或共用图标" src="{{artwork}}"></button><figcaption>演示目录中的示意结果。读取到图标并不代表已人工核实图案。</figcaption></figure>
+<figure><button><img alt="17 款真实游戏名称和图标的演示地图" src="{{games-dark}}"></button><figcaption>切换深色外观，查看 17 款游戏在三个磁盘上的合计。大小随安装版本和内容更新而变化。</figcaption></figure>
+<p>照片使用可用的系统解码器，视频依赖系统缩略图，PDF 尝试显示首页。部分文档和专辑可读取内嵌封面。云占位、损坏、加密、超限或不支持的内容显示类型图标。不会为了取图下载云文件。</p></section>
+
+<section id="sets"><div class="label">05　/　自定义合集</div><h2>给散落各处的资料建一个合集</h2>
+<ol><li>点左侧“合集”，新建并命名一个空合集。主页选中的磁盘不限制合集。</li>
+<li>点“添加”。进入文件地图选盘、进入目录，或在搜索栏输入名称和路径。切换磁盘和搜索条件时会保留勾选。</li>
+<li>查看已选成员，确认后添加。也可以从空间详情、文件整理的右键菜单或关联画板进入。</li></ol>
+<figure><button><img alt="一个跨三个磁盘的合集" src="{{show-collections}}"></button><figcaption>同一文件可以加入多个合集。同一合集按文件身份去重，不影响主页占用。</figcaption></figure>
+<p>“定位”打开实际位置。“移出”和“解散”只改当前合集。选目录会加入整个目录。原路径被其他文件替换时，合集不会自动认领新文件。若原件改名或在同一卷移动，核对该盘后可按实体找回。</p>
+</section>
+
+<section id="links"><div class="label">06　/　查找关联</div><h2>从工程找素材，也能从成片反查</h2>
+<p>打开项目或文件详情，看到关联提示后点“查看关联”。画板一次显示一层，卡片上有盘符、名称和大小。点卡片查看关联依据、来源和记录时间，点“设为中心”反向查找。</p>
+<figure><button><img alt="剪辑工程连接配乐、片头、代理与成片" src="{{show-board}}"></button><figcaption>示例中的 D 盘工程引用了 C 盘配乐和 E 盘片头。代理文件仍未勾选。</figcaption></figure>
+<ul><li>拖动空白处平移，滚轮缩放。“适应窗口”恢复全貌。内容多时先按位置展开，翻页不会丢掉之前的选择。</li>
+<li>“添加关联”可以手动选择另一个文件或目录并说明原因。错误线索可以排除，在底部“已排除”恢复。</li>
+<li>勾选所需卡片后点“集中整理”，核对所选项并指定目标合集。不会自动勾选整组内容。也可从下方按钮复制或移动已选内容。</li></ul>
+<figure><button><img alt="只添加选中的内容" src="{{show-choose}}"></button><figcaption>可以再次取消单项，提交时只保存选中成员的引用。</figcaption></figure>
+<h3>能识别到什么程度？</h3>
+<p>当前识别部分 FCPXML、MLT、Kdenlive、OTIO、glTF、OBJ、MTL、文本 USDA、Visual Studio 工程和本地包依赖。图片和成片可参考 XMP 来源、版本和工具记录。同名或使用同一软件不足以确认作品关系。大型工程、专有二进制工程、加密资料和未保留元数据的文件可能缺少线索。</p>
+<p class="note">“暂无关联”只说明当前证据不足。读取有文件数、大小、时间及格式限制，未定位的引用会单独提示。按 F5 可重新核对画板，文件已改名或内容变化时请先在主页更新索引。</p></section>
+
+<section id="stats"><div class="label">07　/　使用统计</div><h2>按容量、时间或名称对照应用</h2>
+<p>进入“应用管理”选择磁盘和类别，也可以从“使用统计”查看有可靠记录的应用或游戏。每款软件只取一条匹配记录，多个入口和多个磁盘不会重复累计。</p>
+<p>应用管理和使用统计都显示“累计前台时间”和上次更新时间。点击任一页面的“刷新历史”，两页共用最新成功读取的记录。若本次读取失败，保留上次有效结果。滚动浏览时，后台容量更新会保留当前读到的位置。按占用排序发生变化时，优先保留仍在结果中的首条可见记录。主动搜索、筛选或换排序会从开头显示。</p>
+<div class="two"><figure><button><img alt="按累计时间排序的游戏管理列表" src="{{manage-games-hours}}"></button><figcaption>在应用管理中按使用时长排序。</figcaption></figure><figure><button><img alt="游戏累计前台时间" src="{{usage-games}}"></button><figcaption>在使用统计中筛选游戏，同一批记录的时长可以互相核对。</figcaption></figure></div>
+<figure><button><img alt="应用与游戏的系统历史" src="{{usage}}"></button><figcaption>使用时长是当前账户的 Windows UserAssist 累计前台记录，可能包含空闲。系统记录时间也可能因快捷方式操作更新。</figcaption></figure>
+<p>“暂无记录”不能理解为从未使用。程序不新增前台计时监听，累计数据不能还原最近 30 天。冲突、后台组件和被隐藏的记录会被排除。</p></section>
+
+<section id="files"><div class="label">08　/　文件操作</div><h2>先选内容，再确认一个目标</h2>
+<p>在文件整理中勾选文件或目录，点“移动到”，或者从右键菜单选“复制到”。在合集和关联画板中勾选后也可以发起。把普通资料方块拖到其他盘签，只会打开目标选择和预览。</p>
+<ol><li>选择一个现有的本机固定 NTFS 目录。来源可以有多个，交叠的子项会跳过。目录项可展开核对完整清单。</li>
+<li>看清来源、目标、两端预计余量、影响和跳过原因。遇到重名可跳过、自动改名保留两份，或保留来源子目录。更改策略后会重算清单。</li>
+<li>只有点击“确认复制”或“确认移动”才开始。按取消会退出本次预览。操作开始后取消只会阻止未完成部分，已提交的文件可能保留在目标。</li></ol>
+<figure><button><img alt="用一个目标接收两份资料的跨盘移动预览" src="{{show-move}}"></button><figcaption>目标盘按峰值预留。跨盘回收的原件可能仍占用源盘，预览不会预先计算已释放空间。</figcaption></figure>
+<table><thead><tr><th>操作</th><th>将发生什么</th></tr></thead><tbody>
+<tr><td>复制</td><td>逐项校验副本，保留原件。合集、人工关联继续引用原件。</td></tr>
+<tr><td>同盘移动</td><td>在同一固定 NTFS 卷内更改位置，保留文件实体身份，不经回收站。路径引用仍可能受影响。</td></tr>
+<tr><td>跨盘移动</td><td>先在目标盘暂存，核对清单、内容、时间及身份。整批目标核验通过后，再逐项复核并将原件放入源盘回收站。副本继承目标目录的权限。</td></tr>
+<tr><td>工程</td><td>仅对可解析的 glTF、OBJ、MTL 项目尝试完整目录移动。需有可核实的索引，资源使用目录内相对路径。外部依赖、未核实的格式和单独工程文件优先留在原位，可尝试校验复制。</td></tr>
+<tr><td>便携程序</td><td>部分满足 PortableApps.com 结构和入口约定的目录可在退出程序后校验复制。不会执行程序，也不保证复制后可正常启动。</td></tr>
+<tr><td>暂不支持</td><td>系统组件、驱动、已安装程序目录、着色器缓存、受保护或不明共享内容、硬链接、目录联接、云占位、加密、稀疏、压缩、只读、带附加数据流或自定义权限的内容。</td></tr>
+</tbody></table>
+<h3>游戏和 Windows 应用包如何搬家？</h3>
+<p>部分 Steam 游戏和 Windows 主应用包在应用详情提供“通过官方工具搬家”。选择目标盘并核对余量后再打开官方工具。实际操作由 Steam 或 Windows 完成。</p>
+<ul><li>Steam 中进入设置的“存储空间”，选择原磁盘和游戏，使用平台的移动功能指定目标库。</li><li>Windows 中进入“应用和功能”找到对应应用。只有系统提供“移动”时才继续。没有该项时请保留原位置。</li><li>回到“操作记录”，点击“核对平台结果”。核对唯一登记、目标盘、原路径和当前占用后，状态变成“位置已核实”。亲自检查启动、更新、配置和存档后再保存。</li></ul>
+<figure><button><img alt="官方迁移核对记录，四项体验尚未确认" src="{{platform}}"></button><figcaption>《双人成行》的迁移记录由模拟数据生成。识别结果与实际平台权限和安装状态有关。打开官方工具不等于迁移完成。</figcaption></figure>
+<p class="note">平台适配只覆盖引导和复核。未直接迁移实际商业游戏或商店应用，未验证其真实启动、更新、配置和存档的兼容性。不要仅依赖画板推断文件一定可以移动。</p>
+<h3>发生异常如何核对？</h3><p>先看“操作记录”的逐项结果、源位置、目标和暂存位置。遇到取消、锁定、断盘或空间不足，请先保留已有文件。可用“核对现有副本”读取清单。如果有“核对并补记位置”，它只校验位置并补全记录。</p>
+<p>支持的记录可选“从已核实目标复制回原位置”。原上级目录必须仍然是原来的目录，原文件名空闲，目标身份和内容均未改变。恢复会新建一份副本，当前目标和对它的引用仍保留。回收站中的原件由系统管理。</p></section>
+<section id="local"><div class="label">09　/　本机数据</div><h2>备份、隐私与问题恢复</h2>
+<p>默认用本机索引。预览按需读取本机文件。设置里的“打开详情时在本机核对工程与照片关联”可单独关闭。关闭后进入画板仍会按需读取工程引用和照片来源。缓存中的依据可复用 30 天。</p>
+<table><thead><tr><th>内容</th><th>保存位置或处理方式</th></tr></thead><tbody>
+<tr><td>便携版</td><td>与程序相邻的 <code>Data</code> 目录。不要直接在压缩包里运行。</td></tr>
+<tr><td>安装版</td><td><code>%LOCALAPPDATA%\YHMX\SpaceManager</code>，卸载程序会保留本机资料。</td></tr>
+<tr><td>主库</td><td><code>space.db</code> 保存偏好、手动纠正、合集、人工关联和操作记录。可用设置中的“另存本机备份”。</td></tr>
+<tr><td>可重建索引</td><td><code>index.db</code> 或自动另建的索引文件。重建前请备份，重建后需要重新扫描。</td></tr>
+<tr><td>可选模型</td><td>默认关闭。只有完成配置、查看摘要并逐次同意才会向配置的端点发送请求，可能产生费用。可在设置中移除凭据。</td></tr></tbody></table>
+<p>升级前退出程序，完整复制数据目录到独立位置。主库升级到格式 4 前会写入并校验 <code>before-v4-*.db</code>。v1.0.0 或 v1.1.0 升到 v1.2.0 沿用格式 4，首次启动可在现有索引上重新分类，仍应自行保留升级前副本。仅支持较早主库格式的版本会拒绝新版主库。用户另存的备份不包含文件原件、可重建索引或模型密钥。数据库可能包含文件名和路径，不要上传或公开。</p><h3>回到旧版本</h3><p>关闭程序并保留当前目录。把旧版便携程序解压到新目录，复制完整的升级前数据副本到其 <code>Data</code> 文件夹。若仅有升级前主库副本，可把它复制到一个空的 <code>Data</code> 目录，副本命名为 <code>space.db</code>，再用对应旧版打开并按需重建索引。不要覆盖当前工作库或混用不同版本的日志。数据库回退不会恢复已经移动的文件。</p></section>
+
+<section id="keys"><div class="label">10　/　键盘</div><h2>常用快捷键</h2>
+<table><tbody><tr><td>Ctrl + 1 / 2 / 3</td><td>主页、文件整理、使用统计</td></tr><tr><td>Ctrl + 4 / 5 / 6 / 7</td><td>应用管理、操作记录、设置、合集</td></tr>
+<tr><td>Ctrl + F</td><td>当前页面搜索</td></tr><tr><td>F5</td><td>刷新所选范围。画板里重新核对关联。</td></tr>
+<tr><td>Ctrl + 滚轮</td><td>在分类页切换自动和标准。Ctrl + 0 恢复自动。</td></tr>
+<tr><td>Page Up / Down</td><td>在方块和目录明细翻页。全展开时滚动查看，Home 和 End 可到开头和末尾。</td></tr><tr><td>Alt + ←</td><td>返回上一级或上个中心</td></tr>
+<tr><td>Esc</td><td>关闭当前弹窗或画板</td></tr><tr><td>Ctrl + 0 / + / −</td><td>画板适应窗口、放大、缩小</td></tr>
+<tr><td>F1</td><td>打开这份离线说明</td></tr></tbody></table></section>
+</article></main><footer>Windows 空间管理器　·　v1.2.0　　<a href="#top">回到顶部 ↑</a></footer>
+<dialog id="zoom"><img id="large" alt="放大后的界面"><button>关闭　Esc</button></dialog>
+<script>
+const modal=document.querySelector('dialog'),large=document.querySelector('#large');
+document.querySelectorAll('figure button').forEach(button=>button.onclick=()=>{const photo=button.querySelector('img');large.src=photo.src;large.alt=photo.alt;modal.showModal()});
+modal.querySelector('button').onclick=()=>modal.close();modal.onclick=e=>{if(e.target===modal)modal.close()};
+const nav=[...document.querySelectorAll('nav a')];
+function highlight(){const target=nav.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<innerHeight*.42).at(-1)||nav[0];nav.forEach(a=>a.classList.toggle('active',a===target))}
+addEventListener('scroll',highlight,{passive:true});highlight();
+</script></body></html>

@@ -1,0 +1,14 @@
+*.webp binary
+*.png binary
+*.ico binary
+*.svg -text
+*.md text eol=lf
+*.html text eol=lf
+*.cs -text
+*.xaml -text
+*.ps1 text eol=lf
+*.nsi -text
+*.csproj -text
+*.props -text
+*.manifest -text
+*.config -text

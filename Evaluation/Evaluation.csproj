@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>SpaceManager.Evaluation</AssemblyName>
+    <RootNamespace>SpaceManager.Evaluation</RootNamespace>
+    <ApplicationManifest>../SpaceManager/app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SpaceManager/SpaceManager.csproj" />
+    <PackageReference Include="Gameloop.Vdf" Version="0.6.2" />
+  </ItemGroup>
+</Project>
