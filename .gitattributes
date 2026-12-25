@@ -12,3 +12,4 @@
 *.props -text
 *.manifest -text
 *.config -text
+ThirdParty/*.txt -text
