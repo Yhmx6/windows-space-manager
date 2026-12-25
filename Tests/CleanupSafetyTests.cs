@@ -50,6 +50,27 @@ namespace SpaceManager.Tests
 
         private static void CleanupSafety()
         {
+            // NuGet 公共源目录和同级保护副本的名称由协议固定。长检出路径下只缩短本套件的临时父目录。
+            // 短目录仍在当前 qa-samples 下，其他套件和中断恢复子进程继续使用完整运行编号。
+            string original=Root;
+            try
+            {
+                if(original.Length>104)
+                {
+                    string parent=Path.GetDirectoryName(original);
+                    string folder=Path.Combine(parent,Path.GetRandomFileName());
+                    if(Directory.Exists(folder) || File.Exists(folder) || !Ntfs.SafeParents(parent,out _) ||
+                        !Ntfs.Under(folder,parent))throw new IOException("需要独立且无重定向的测试目录。");
+                    Directory.CreateDirectory(folder);
+                    if(!Ntfs.SafeParents(folder,out _))throw new IOException("测试目录已发生重定向。");
+                    Root=folder;
+                }
+                RunCleanupCases();
+            }
+            finally {Root=original;}
+        }
+        private static void RunCleanupCases()
+        {
             using var db=new Store(Dir("清理边界库"));
             var data=new Snapshot();
             Transfers Engine(CacheSamples fx,IsolatedRecycle sink)=>new Transfers(db,new FilePolicy(data,db.DirectoryPath,fx.Rules),sink);
