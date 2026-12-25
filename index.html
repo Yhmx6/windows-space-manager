@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<meta name="description" content="浏览 Windows 空间管理器真实桌面界面。模拟三盘电脑，查看 37 个应用、17 款游戏、跨盘空间与累计前台时间。">
+<meta property="og:title" content="Windows 空间管理器 · 界面预览"><meta property="og:image" content="https://yhmx6.github.io/windows-space-manager/images/apps-auto.webp">
+<title>Windows 空间管理器 · 界面预览</title>
+<link rel="icon" type="image/webp" href="images/mark.webp">
+<style>
+:root{color-scheme:light dark;--paper:#fff;--bg:#f5f7fb;--line:#d9e1ec;--dim:#475974;--ink:#14233a;--muted:#62718a;--blue:#2355a2;--wash:#e6effd;--teal:#096955;--shadow:0 10px 32px #2439530c}
+@media(prefers-color-scheme:dark){:root{--paper:#171e2c;--bg:#0f1520;--line:#344059;--dim:#becce2;--ink:#f1f5ff;--muted:#aabbda;--blue:#a7c7ff;--wash:#243b5a;--teal:#75dec7;--shadow:0 16px 35px #0003}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.65 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;color:var(--ink)}a{text-decoration:none;color:var(--blue);font-weight:600}button,a{touch-action:manipulation}button{font:inherit;cursor:pointer;border:0;color:var(--ink);background:none;border-radius:8px}button:focus-visible,a:focus-visible{outline:3px solid #e49c30;outline-offset:3px}button:hover,a:hover{background:var(--wash)}.wrap{width:min(1500px,94%);margin:auto}header{border-bottom:1px solid var(--line);background:var(--paper)}header .wrap,nav,.logo,.row,.pager,.tools,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header .wrap,.row,footer{justify-content:space-between}header .wrap{padding:15px 0}.logo{font-weight:720;font-size:19px;letter-spacing:.01em}.logo img{width:35px;height:35px}.ver{font-size:12px;color:var(--teal);font-weight:650;padding:2px 8px;border-radius:5px;background:var(--bg)}nav{gap:5px}nav a,.tools a{padding:8px 13px;border-radius:9px;font-size:14px}.solid,.solid:hover{background:#2559a6;color:white}.solid:hover{filter:brightness(1.13)}
+main.wrap{margin-top:26px}.intro{margin-bottom:17px;align-items:end}h1,h2,p{margin:0}h1{font-size:clamp(24px,2.4vw,34px);font-weight:720;letter-spacing:-.02em;line-height:1.3}p{color:var(--dim)}.intro p{margin-top:5px;font-size:14px}
+#tabs{display:flex;gap:3px;padding:4px;background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:12px;flex-wrap:wrap}#tabs button{font-size:14px;padding:7px 15px;color:var(--dim);font-weight:600}#tabs [aria-pressed=true]{color:white;background:#23549b}.viewer{display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:16px;align-items:start}.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}article{padding:12px}.frame{display:flex;width:100%;align-items:center;justify-content:center;overflow:hidden;padding:0;border:1px solid var(--line);border-radius:10px;cursor:zoom-in;background:var(--bg)}#screen{display:block;max-height:calc(100vh - 352px);min-height:320px;width:100%;object-fit:contain}#screen:not([src]){display:none}.caption{padding:16px 8px 6px}h2{font-size:20px;line-height:1.4}.caption p{margin-top:6px;font-size:14px}.pager{color:var(--dim);gap:8px;font-size:13px;font-variant-numeric:tabular-nums}.pager button,.zoom{border:1px solid var(--line);border-radius:8px;font-weight:600;padding:6px 10px}.pager button{background:var(--bg)}.pager button:hover{background:var(--wash)}aside{padding:12px}aside h2{display:flex;justify-content:space-between;font-size:14px;margin:2px 4px 11px}aside small{font-size:12px;color:var(--muted);font-weight:400}#rail{display:grid;max-height:max(400px,calc(100vh - 304px));overflow:auto;gap:5px;scrollbar-width:thin}#rail button{display:flex;align-items:center;gap:12px;white-space:normal;text-align:left;padding:7px;border:1px solid transparent;font-size:14px;color:var(--dim)}#rail img{width:84px;height:52px;border:1px solid var(--line);object-fit:cover;border-radius:5px}#rail button[aria-current=true]{border-color:var(--blue);background:var(--wash);font-weight:650;color:var(--blue)}.hint{color:var(--muted);font-size:13px;margin:16px 4px}footer{border-top:1px solid var(--line);margin:16px auto;padding:16px 0 25px;color:var(--dim);font-size:13px}footer a{margin-right:12px}
+dialog{border:0;background:#0c111bfa;color:white;padding:12px;margin:auto;max-width:100vw;max-height:100vh;overflow:auto;border-radius:12px}dialog::backdrop{background:#080e19ce}dialog img{display:block;max-width:96vw;max-height:83vh;object-fit:contain;margin:auto}dialog .row{padding-top:10px;color:#eee;position:sticky;bottom:0;background:#0c111b}dialog button{border:1px solid #64748b;color:white;padding:4px 12px}dialog button:hover{background:#2f466c}dialog a{color:#accbff}dialog a:hover{background:#283953}html:has(dialog[open]){overflow:hidden}
+@media(max-width:1090px){.viewer{grid-template-columns:minmax(0,1fr)}#screen{height:auto;min-height:0;max-height:none}#rail{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));max-height:none}#rail button{font-size:13px;gap:7px}#rail img{width:71px;height:46px}.intro{align-items:start}main.wrap{margin-top:18px}}
+@media(max-width:680px){.wrap{width:94%}header .wrap{gap:10px;padding:11px 0}.logo{font-size:17px;gap:8px}nav{gap:1px}nav a{font-size:13px;padding:5px 9px}h1{font-size:23px}h2{font-size:18px}.intro p,.caption p{font-size:13px}#tabs{width:100%;gap:0;justify-content:space-between}#tabs button{font-size:13px;padding:6px 7px}.intro{margin-bottom:11px}article{padding:6px}.caption{padding:11px 6px 6px}.pager{gap:6px;font-size:12px}#rail{grid-template-columns:repeat(2,minmax(0,1fr))}#rail button{padding:5px;gap:5px;font-size:12px}#rail img{width:47%;height:auto;aspect-ratio:1.65}.hint{font-size:12px}aside{padding:9px}.pager button{padding:7px 8px}.caption .row{gap:8px}.tools a{padding:5px}.tools{gap:2px}.viewer{gap:10px}dialog{padding:6px}}
+</style></head>
+<body>
+<header><div class="wrap">
+<div class="logo"><img src="images/mark.webp" alt="">Windows 空间管理器 <span class="ver">v1.2.0</span></div>
+<nav aria-label="获取程序"><a href="https://github.com/Yhmx6/windows-space-manager">GitHub ↗</a><a href="https://github.com/Yhmx6/windows-space-manager/blob/main/Docs/使用指南.md">使用说明</a><a href="https://github.com/Yhmx6/windows-space-manager/releases/download/v1.2.0/SpaceManager-1.2.0-win10-x64-setup.exe">安装版</a><a class="solid" href="https://github.com/Yhmx6/windows-space-manager/releases/download/v1.2.0/SpaceManager-1.2.0-win10-x64-portable.zip">便携版 ↓</a></nav>
+</div></header>
+<main class="wrap">
+<div class="intro row"><div><h1>看看空间都用在哪儿了</h1><p>桌面程序实际界面，模拟三块磁盘、37 个应用和 17 款游戏。</p></div>
+<div id="tabs" role="group" aria-label="选择主题"></div></div>
+<div class="viewer"><article class="card">
+<button id="frame" class="frame" aria-label="放大当前截图"><img id="screen" src="images/apps-auto.webp" alt="Windows 空间管理器的应用地图"></button>
+<div class="caption" aria-live="polite"><div class="row"><h2 id="caption">一屏查看 26 个应用</h2>
+<div class="pager"><button id="prev">← 上一张</button><span id="position"></span><button id="next">下一张 →</button><button id="zoom">放大</button></div></div>
+<p id="note"></p></div>
+</article>
+<aside class="card"><h2><span id="heading">应用</span><small>← → 切换图片</small></h2><div id="rail"></div></aside></div>
+<p class="hint">这些图片来自 Windows 桌面程序。名称和标志用于辨认产品，路径、占用、时长及迁移记录均为模拟数据。点击图片可放大，网页不会扫描你的电脑。</p>
+<footer><div>Windows 10 22H2 x64　·　.NET Framework 4.8　·　程序未签名</div>
+<div class="tools"><a href="https://github.com/Yhmx6/windows-space-manager/releases/tag/v1.2.0">版本与校验</a><a href="https://github.com/Yhmx6/windows-space-manager/blob/main/Docs/预览说明.md">示例数据与图标来源</a></div></footer>
+<noscript><p>请启用 JavaScript 切换截图，或<a href="https://github.com/Yhmx6/windows-space-manager">查看图文介绍</a>。</p></noscript>
+</main>
+<dialog id="zoomed" aria-label="放大预览"><img id="full" alt=""><div class="row"><button id="back">← 上一张</button><a id="original" target="_blank" rel="noopener">打开原图 ↗</a><button id="forward">下一张 →</button><button id="close">关闭</button></div></dialog>
+<script>
+const shots=[["应用","apps-auto","应用地图","一屏查看 26 个应用","自动模式根据画布大小安排方块。这里共 37 个应用，选择“全展开”看同一窗口里的全部应用。"],["应用","apps-expanded","全展开","把 37 个应用放在一起","同一分类展开后取消分页。窗口再缩小时，可以上下滚动，点“收起”返回原来的位置。"],["应用","apps","大屏","屏幕变大，自动显示更多","同一批 37 个应用，在更大的窗口里可以直接看全。方块上的百分比按完整分类计算。"],["应用","apps-narrow","窄窗","小窗口也能看清页次","在 840 × 545 的窗口里，翻页按钮单独占一行。第 2 页显示第 12 到 22 项。"],["应用","apps-dark","深色","换个时间，换种外观","深色模式保留相同的图标、大小与排序。悬停可查看被截短的文件名。"],["应用","wechat-all","微信","微信资料占了多少？","示例中，微信程序在 C 盘占 1.14 GiB，D 盘的聊天资料占 28.12 GiB。两处合计 29.26 GiB。"],["应用","resolve-all","达芬奇 · 全机","53.05 GiB 分布在哪里？","DaVinci Resolve 的程序本体在 C 盘，另有 46.85 GiB 渲染缓存在 E 盘。可以点开位置继续核对。"],["应用","resolve-one","达芬奇 · E 盘","只看 E 盘的渲染缓存","切到 E 盘，C 盘的程序本体列在“其他位置”，不参与当前合计。前台时间仍是同一条记录。"],["游戏","games-dark","游戏地图","三块磁盘上的 17 款游戏","从《黑神话：悟空》到《星露谷物语》，按实占大小排布。模拟容量包含示例本体和相关资料，不代表官方安装要求。"],["游戏","games","浅色","先看哪款游戏占用最大","切换到浅色外观，游戏的占用、顺序和总量不变。每个彩色方块对应一款游戏。"],["游戏","drive-d-games","只看 D 盘","D 盘上的 12 款游戏","D 盘剩余 58.63 GiB。只看 D 盘时，放在 C 盘的资料不再计入本盘的游戏占用。"],["游戏","manage-games","按占用排序","把占用和时长放在同一行","应用管理中选择游戏，可以同时看所在磁盘、累计前台时间和已核实占用。"],["游戏","manage-games-hours","按时长排序","换个顺序看游戏库","按使用时长排列，Counter-Strike 2 和绝地求生排在前面。前台时间会包含窗口聚焦时的空闲。"],["游戏","usage-games","游戏统计","同一批记录，跨页核对","这里筛选了游戏。Counter-Strike 2 在管理页和使用统计中均为 471 时 27 分。"],["游戏","platform","Steam 迁移","移动后还要检查什么？","这是一条模拟的《双人成行》迁移记录。实际迁移由 Steam 执行，仍需检查启动、更新、设置和存档。"],["使用统计","usage","全部记录","哪些应用经常在前台？","Windows 有可靠匹配的记录才会显示。示例中共有 52 项，包括 35 个应用和 17 款游戏。"],["使用统计","manage","应用管理","每一行都有出处","按空间占用排序，查看软件厂商、所在磁盘和使用时间。右键可重试或更换图标。"],["使用统计","manage-hours","前台时间","从频繁使用的应用开始","应用与统计页共用最近一次成功读取的记录，点任一页的“刷新历史”都能更新两边。"],["使用统计","artwork","图标核对","辨认缺图、同图和来源","这组演示选择了真实产品图标。图标只帮助辨认，不能作为更改归属或移动文件的依据。"],["磁盘","overview","全部磁盘","磁盘里的空间都去哪儿了？","应用、游戏、项目、文档、媒体、下载与归档分别统计。Windows 系统单独显示，右侧列出其他已用和可用空间。"],["磁盘","drive-d","D 盘","D 盘只剩 58.63 GiB","点盘符切到“游戏与软件”，查看这一块盘里游戏、录制文件、软件和其他资料分别占了多少。"],["磁盘","balance","用量核对","尚未分类和未查明有何区别？","22.18 GiB 的文件已找到并计量，15.74 GiB 还不能对应到具体来源。后者不能当作可清理容量。"],["磁盘","windows","Windows 系统","把系统占用单独列出","只展示已计量系统文件和核实过的预留空间。同一笔预留不再算入其他已用。"],["磁盘","windows-reserve","预留详情","预留空间没有文件路径","窗口只展示可核对的数据。卷存储保留在预留空间中已经计过一次。"],["磁盘","first-launch","首次使用","先选择要看的磁盘","首次进入时，可选择一块本地 NTFS 磁盘，也可以先跳过。首次索引和后续刷新都可取消。"],["文件整理","projects","项目","查看剪辑、设计与开发项目","从机内的工作资料切入，比较原始素材、工程、成片与历史归档的空间占用。"],["文件整理","show-collections","合集","一部短片，三块磁盘","这是另一组文件演示。工程、配乐和成片分布在不同盘，加入合集时保留原文件位置。"],["文件整理","show-board","关联画板","找到一份工程引用的素材","沿着画板上的连线核对原片、代理、配乐和成片。点开项目查看本机找到的依据。"],["文件整理","show-choose","加入合集","先选好这次想整理的内容","确认合集及勾选范围。仅添加引用不会移动或复制文件。"],["文件整理","show-move","移动预览","移动前，先看目的盘余量","预览目标路径、峰值空间、重名冲突和可能受影响的引用。必须在桌面程序中确认才会执行。"]],el=id=>document.getElementById(id),groups=[...new Set(shots.map(t=>t[0]))],dialog=el("zoomed");
+let cursor=0,group="",picks=[];
+const file=key=>"images/"+key+".webp";
+function change(index,hash=true){
+ cursor=(index+shots.length)%shots.length;
+ const [section,key,title,caption,note]=shots[cursor];
+ if(group!==section){
+   group=section;
+   el("heading").textContent=group;
+   buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(groups[i]===group)));
+   el("rail").replaceChildren();picks=[];
+   shots.forEach(([kind,k,t],i)=>{
+    if(kind!==group)return;
+    const pick=document.createElement("button"),image=new Image();
+    image.alt="";image.src="thumbs/"+k+".webp";image.decoding="async";image.loading="eager";
+    pick.append(image,document.createTextNode(t));pick.onclick=()=>{change(i);if(innerWidth<1090)el("frame").scrollIntoView({block:"nearest"})};
+    el("rail").append(pick);picks.push({pick,i});
+   });
+ }
+ el("screen").src=file(key);el("screen").alt=caption;
+ el("caption").textContent=caption;el("note").textContent=note;
+ el("position").textContent=(cursor+1)+" / "+shots.length;
+ el("original").href=file(key);el("full").alt=caption;if(dialog.open)el("full").src=file(key);
+ picks.forEach(({pick,i})=>{pick.setAttribute("aria-current",String(i===cursor));if(i===cursor&&innerWidth>1090){
+ const rail=el("rail"),rect=pick.getBoundingClientRect(),view=rail.getBoundingClientRect();
+ if(rect.bottom>view.bottom)rail.scrollTop+=rect.bottom-view.bottom;
+ if(rect.top<view.top)rail.scrollTop-=view.top-rect.top;
+ }});
+ if(hash && location.hash.slice(1)!==key)history.replaceState(null,"","#"+key);
+}
+const buttons=groups.map(g=>{const b=document.createElement("button");b.textContent=g;b.onclick=()=>change(shots.findIndex(t=>t[0]===g));el("tabs").append(b);return b});
+function zoom(){el("full").src=el("screen").src;dialog.showModal()}
+el("frame").onclick=el("zoom").onclick=zoom;el("close").onclick=()=>dialog.close();
+el("prev").onclick=el("back").onclick=()=>change(cursor-1);
+el("next").onclick=el("forward").onclick=()=>change(cursor+1);
+document.addEventListener("keydown",e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();change(cursor+(e.key==="ArrowLeft"?-1:1))}});
+function route(){const i=shots.findIndex(t=>t[1]===location.hash.slice(1));change(i<0?0:i,false)}
+addEventListener('hashchange',route);route();
+</script></body></html>
